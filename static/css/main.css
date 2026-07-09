@@ -1,0 +1,1306 @@
+body {
+    margin: 0;
+    padding: 0 0 36px;
+    background-color: #020b14;
+    background-size: cover;
+    font-family: "Font Awesome 6 Free";
+    color: #fff;
+    min-height: 100vh;
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .login-box {
+    width: 400px;
+    max-width: 92%;
+    /*background: rgba(0, 0, 0, 0.5);*/
+    color: #fff;
+    top: 50%;
+    left: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    padding: 30px;
+  }
+
+  .login-box h1 {
+    font-size: 30px;
+    padding-bottom: 35px;
+  }
+
+  .login-box label {
+    display: block;
+    text-align: left;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+
+  .login-box input[type="text"],
+  .login-box input[type="password"] {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #cfd6dd;
+    border-radius: 8px;
+    background: transparent;
+    outline: none;
+    color: #fff;
+    font-size: 16px;
+    padding: 0 14px;
+    margin-bottom: 24px;
+    box-sizing: border-box;
+  }
+
+  .login-box input[type="text"]:focus,
+  .login-box input[type="password"]:focus {
+    border-color: #03e9f4;
+  }
+
+  .login-box input[type="submit"] {
+    width: 100%;
+    height: 44px;
+    border: none;
+    outline: none;
+    border-radius: 8px;
+    background: #545d68;
+    color: #fff;
+    font-size: 17px;
+  }
+
+  .login-box input[type="submit"]:hover {
+    cursor: pointer;
+    background: #fff;
+    color: #020b14;
+  }
+
+  h1 {
+    margin: 0;
+    padding: 0 0 20px;
+    text-align: center;
+    font-size: 22px;
+  }
+
+  h2, h3 {
+    text-align: center;
+  }
+
+  .page-title {
+    font-size: 28px;
+    padding: 16px 0 94px;
+  }
+
+  .login-box p,
+  .flag-box p {
+    margin: 0;
+    padding: 0;
+    font-weight: bold;
+  }
+
+  .flag-box form {
+    display: flex;
+    gap: 12px;
+  }
+
+  .flag-box input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 1px solid #cfd6dd;
+    border-radius: 8px;
+    background: transparent;
+    outline: none;
+    color: #fff;
+    font-size: 16px;
+    padding: 0 14px;
+    box-sizing: border-box;
+  }
+
+  .flag-box input[type="text"]:focus {
+    border-color: #03e9f4;
+  }
+
+  .flag-box input[type="submit"] {
+    height: 44px;
+    border: none;
+    outline: none;
+    border-radius: 8px;
+    background: #545d68;
+    color: #fff;
+    font-size: 16px;
+    padding: 0 26px;
+  }
+
+  .flag-box input[type="submit"]:hover {
+    cursor: pointer;
+    background: #fff;
+    color: #020b14;
+  }
+
+  /* Header */
+
+  ul {
+    list-style-type: none;
+    margin: 0 auto;
+    padding: 0 80px 0 0;
+    background-color: #020b14;
+    display: inline-block;
+    display: flex;
+    justify-content: flex-end; /* Align the header links to the right */
+    align-items: center; /* Center align the content vertically */
+}
+
+li {
+    float: left;
+}
+
+li a, .dropbtn {
+    display: inline-block;
+    color: white;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+}
+
+li a:hover, .dropdown:hover .dropbtn {
+    border-bottom: 2px solid #354152;
+}
+
+li.dropdown {
+    display: inline-block;
+    position: relative;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #354152;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+}
+
+.dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
+    color: #fff;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1;
+    color: #020b14;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+  /* Header */
+
+
+  /* Scoreboard */
+
+  .scores {
+    text-align: center; /* Center align the content within the column */
+  }
+
+  .table {
+    width: 80%; /* Same width as the statistics graph */
+    max-width: 900px;
+    border-collapse: collapse; /* Collapse borders for a cleaner look */
+    margin: 0 auto; /* Center the table horizontally within its container */
+  }
+
+  .table th, .table td {
+    padding: 10px; /* Add padding to table cells for spacing */
+  }
+
+
+  tbody tr:nth-child(2n+1) {
+    background-color: #354152 !important;
+  }
+
+    /* Scoreboard */
+
+
+  /* Footer */
+
+  .footer {
+    position: absolute;
+    bottom: 12px; /* espace sous le footer */
+    width: 100%; /* Make it full width */
+    text-align: center; /* Center-align the content horizontally */
+    padding: 2px 0; /* Add some padding for spacing */
+    word-spacing: 5px;
+
+  }
+
+  /* Footer */
+
+ /* Soumission */
+
+  .flag-box{
+    width: 80% !important; /* Same width as the statistics graph */
+    max-width: 900px;
+    margin: 40px auto 0;
+    box-sizing: border-box;
+  }
+
+
+ /* Soumission */
+
+ /* Avatar (header) */
+
+.avatar i {
+    font-size: 22px;
+    vertical-align: middle;
+}
+
+ /* Avatar (header) */
+
+ /* Stats de soumission */
+
+.stats {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 60px;
+    flex-wrap: wrap;
+    margin: 20px auto 0;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 110px;
+    padding: 18px 24px;
+    border: 1px solid #354152;
+    border-radius: 10px;
+}
+
+.stat-value {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.stat-label {
+    margin-top: 6px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: #8fa1b3;
+}
+
+ /* Stats de soumission */
+
+ /* Graphe de statistiques */
+
+.graph-box {
+    position: relative;
+    width: 80%;
+    max-width: 900px;
+    margin: 0 auto;
+    height: 36vh; /* la page Play doit tenir dans l'ecran sans scroll */
+}
+
+.graph-empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    text-align: center;
+    color: #8fa1b3;
+    pointer-events: none;
+}
+
+ /* Graphe de statistiques */
+
+ /* Colonnes de la page Play */
+
+.play-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+    width: 92%;
+    max-width: 1200px;
+    margin: 0 auto 26px;
+}
+
+.play-row:last-of-type {
+    margin-bottom: 0;
+}
+
+.play-main {
+    flex: 2.2;
+    min-width: 0;
+}
+
+.play-side {
+    flex: 1;
+    min-width: 260px;
+}
+
+.play-main .graph-box,
+.play-main .table,
+.play-main .flag-box {
+    width: 100% !important;
+    max-width: 100%;
+}
+
+/* Scoreboard : scroll interne au-dela de la hauteur allouee, la page ne defile pas */
+.play-main .scores {
+    max-height: 30vh;
+    overflow-y: auto;
+}
+
+.play-main .flag-box {
+    margin-top: 18px;
+}
+
+/* Ligne dont la colonne de droite est centree verticalement (king) */
+.play-row-center {
+    align-items: stretch;
+}
+
+.play-row-center .play-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.play-row-center .king a {
+    margin-top: 0;
+}
+
+.play-row-center .battle-box {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+    .play-row {
+        flex-direction: column;
+    }
+    .play-side {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+ /* Colonnes de la page Play */
+
+ /* Battle */
+
+.battle-box {
+    border: 1px solid #354152;
+    border-radius: 10px;
+    padding: 14px 22px;
+}
+
+.battle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(53, 65, 82, 0.5);
+}
+
+.battle-row:last-child {
+    border-bottom: none;
+}
+
+.battle-label {
+    color: #8fa1b3;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.battle-value {
+    font-weight: bold;
+    text-align: right;
+    word-break: break-all;
+}
+
+.battle-target,
+#battleCountdown {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+#battleCountdown {
+    color: #03e9f4;
+}
+
+.battle-diff-easy { color: #2ecc71; }
+.battle-diff-medium { color: #c98500; }
+.battle-diff-hard { color: #ff4d4d; }
+.battle-diff-insane { color: #9085e9; }
+
+/* Difficulté affichée en majuscules (panneau Battle + modal view) */
+.battle-diff-easy,
+.battle-diff-medium,
+.battle-diff-hard,
+.battle-diff-insane,
+#bvDifficulty {
+    text-transform: uppercase;
+}
+
+.battle-status-upcoming { color: #3987e5; }
+.battle-status-ongoing { color: #2ecc71; }
+.battle-status-paused { color: #c98500; }
+.battle-status-end { color: #ff4d4d; }
+
+.battle-empty {
+    text-align: center;
+    color: #8fa1b3;
+}
+
+/* Formulaire battle (admin) */
+
+.battle-form {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.battle-form label {
+    display: block;
+    text-align: left;
+    margin: 16px 0 6px;
+    font-size: 15px;
+}
+
+.battle-form input,
+.battle-form select {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #cfd6dd;
+    border-radius: 8px;
+    background: transparent;
+    outline: none;
+    color: #fff;
+    font-size: 15px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    color-scheme: dark;
+}
+
+.battle-form input:focus,
+.battle-form select:focus {
+    border-color: #03e9f4;
+}
+
+.battle-form select option {
+    background: #020b14;
+    color: #fff;
+}
+
+.battle-form button {
+    width: 100%;
+    height: 42px;
+    margin-top: 24px;
+    border-radius: 8px;
+}
+
+.battle-clear {
+    max-width: 480px;
+    margin: 14px auto 0;
+    text-align: center;
+}
+
+ /* Battle */
+
+ /* Panneau table (style moderne, onglet Flags) */
+
+.panel {
+    border: 1px solid #354152;
+    border-radius: 12px;
+    background: rgba(53, 65, 82, 0.12);
+    overflow: hidden;
+}
+
+.panel-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+}
+
+.panel-search {
+    position: relative;
+    flex: 1;
+    max-width: 320px;
+    color: #8fa1b3;
+}
+
+.panel-search i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+}
+
+.panel-search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 34px;
+    border: 1px solid #354152;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.panel-search input:focus {
+    border-color: #03e9f4;
+}
+
+.btn-accent {
+    background: #03e9f4;
+    color: #020b14;
+    border: none;
+    border-radius: 8px;
+    height: 38px;
+    padding: 0 18px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-accent:hover {
+    background: #fff;
+    color: #020b14;
+}
+
+/* Conteneur scrollable : sur desktop la table tient (pas de scroll),
+   sur petit écran elle garde sa largeur min et défile horizontalement. */
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+#tab-flags .data-table { min-width: 640px; }
+#tab-users .data-table { min-width: 760px; }
+#tab-battle .data-table { min-width: 1000px; }
+
+/* Largeurs Flags : ID | Code | Name | Points | King | Battle | Actions */
+#tab-flags .data-table th:nth-child(1) { width: 5%; }
+#tab-flags .data-table th:nth-child(2) { width: 36%; }
+#tab-flags .data-table th:nth-child(3) { width: 13%; }
+#tab-flags .data-table th:nth-child(4) { width: 8%; }
+#tab-flags .data-table th:nth-child(5) { width: 6%; }
+#tab-flags .data-table th:nth-child(6) { width: 20%; }
+#tab-flags .data-table th:nth-child(7) { width: 12%; }
+
+/* Largeurs Users : ID | Username | Country | Points | Admin | Battle | New password | Actions */
+#tab-users .data-table th:nth-child(1) { width: 5%; }
+#tab-users .data-table th:nth-child(2) { width: 16%; }
+#tab-users .data-table th:nth-child(3) { width: 13%; }
+#tab-users .data-table th:nth-child(4) { width: 7%; }
+#tab-users .data-table th:nth-child(5) { width: 7%; }
+#tab-users .data-table th:nth-child(6) { width: 14%; }
+#tab-users .data-table th:nth-child(7) { width: 17%; }
+#tab-users .data-table th:nth-child(8) { width: 21%; }
+
+/* Largeurs Battles : ID | Name | Machine | Author | Difficulty | Target | Start at | Duration | Status | King | Actions */
+#tab-battle .data-table th:nth-child(1) { width: 4%; }
+#tab-battle .data-table th:nth-child(2) { width: 10%; }
+#tab-battle .data-table th:nth-child(3) { width: 9%; }
+#tab-battle .data-table th:nth-child(4) { width: 8%; }
+#tab-battle .data-table th:nth-child(5) { width: 8%; }
+#tab-battle .data-table th:nth-child(6) { width: 9%; }
+#tab-battle .data-table th:nth-child(7) { width: 17%; }
+#tab-battle .data-table th:nth-child(8) { width: 6%; }
+#tab-battle .data-table th:nth-child(9) { width: 8%; }
+#tab-battle .data-table th:nth-child(10) { width: 8%; }
+#tab-battle .data-table th:nth-child(11) { width: 13%; }
+
+.data-table thead th {
+    text-align: center;
+    color: #8fa1b3;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-top: 1px solid #354152;
+    border-bottom: 1px solid #354152;
+    padding: 12px 10px;
+    background: rgba(53, 65, 82, 0.18);
+}
+
+.data-table tbody tr {
+    background-color: transparent !important;
+    border-bottom: 1px solid rgba(53, 65, 82, 0.5);
+}
+
+.data-table tbody tr:hover {
+    background-color: rgba(53, 65, 82, 0.25) !important;
+}
+
+.data-table td {
+    text-align: center;
+    padding: 12px 10px;
+}
+
+.data-table input[type="text"],
+.data-table input[type="number"],
+.data-table input[type="password"],
+.data-table input[type="datetime-local"],
+.data-table select {
+    text-align: center;
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    height: auto;
+    padding: 2px 0;
+    box-sizing: border-box;
+    color-scheme: dark;
+}
+
+.data-table input:focus,
+.data-table select:focus {
+    border-bottom: 1px solid #03e9f4;
+}
+
+/* datetime-local : text-align center disperse les segments (jour/mois/annee)
+   et masque l'heure -> alignement normal et champs compacts */
+.data-table input[type="datetime-local"] {
+    text-align: left;
+    font-size: 13px;
+}
+
+.data-table input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
+    justify-content: flex-start;
+}
+
+/* Le select ferme reste transparent. Au focus (ouverture), on lui donne le
+   fond sombre : Chrome fait heriter la liste deroulee du fond du select. */
+.data-table select {
+    cursor: pointer;
+    background: transparent;
+}
+
+.data-table select:hover {
+    background: transparent;
+}
+
+.data-table select:focus {
+    background-color: #020b14;
+}
+
+.data-table select option {
+    background: #020b14;
+    color: #fff;
+}
+
+.data-table select:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Valeur en lecture seule (points dérivés, king) */
+.readonly-val {
+    color: #cfd6dd;
+}
+
+/* Note dry-run admin sur la page Play */
+.dryrun-note {
+    margin: 0 0 10px;
+    color: #c98500;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Alerte IP partagée (multi-comptes) */
+.shared-warn {
+    color: #ffb020;
+    margin-left: 4px;
+    cursor: help;
+}
+
+/* Alerte compte partagé (une machine/plusieurs endroits pour un compte) */
+.shared-acc-warn {
+    color: #e66767;
+    margin-left: 4px;
+    cursor: help;
+}
+
+.warn-label {
+    color: #e66767 !important;
+}
+
+/* First blood */
+.first-blood {
+    color: #ff4d4d;
+    font-size: 12px;
+    margin-left: 6px;
+    letter-spacing: 1px;
+}
+
+/* Indice de formulaire */
+.hint {
+    color: #8fa1b3;
+    font-weight: normal;
+    font-size: 12px;
+}
+
+/* Panneau Config */
+.config-body {
+    padding: 24px;
+    max-width: 480px;
+    margin: 0 auto;
+}
+.config-body .hint {
+    display: block;
+    margin: 10px 0 0;
+    line-height: 1.5;
+}
+
+/* Le blanc uniquement au survol d'une option */
+.data-table select option:hover {
+    background: #fff;
+    color: #020b14;
+}
+
+.icon-btn {
+    background: transparent;
+    border: 1px solid #354152;
+    border-radius: 8px;
+    color: #8fa1b3;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.icon-btn:hover {
+    background: transparent;
+    color: #03e9f4;
+    border-color: #03e9f4;
+}
+
+.icon-btn-danger:hover {
+    color: #ff4d4d;
+    border-color: #ff4d4d;
+}
+
+.panel-footer {
+    padding: 12px 18px;
+    color: #8fa1b3;
+    font-size: 13px;
+    text-align: left;
+}
+
+ /* Panneau table */
+
+ /* Drapeau pays */
+
+/* Drapeau : toujours a droite du username, colle a lui */
+img.flag {
+    vertical-align: baseline;
+    border-radius: 2px;
+    margin-left: 4px;
+}
+
+/* Cellule username : l'input est dimensionne sur son contenu pour que le
+   drapeau vienne se coller juste apres le username */
+.cell-with-flag {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.cell-with-flag img.flag {
+    margin-left: 0;
+    flex-shrink: 0;
+}
+
+.cell-with-flag input {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+}
+
+ /* Drapeau pays */
+
+ /* Toggle switch */
+
+input[type="checkbox"].toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 40px;
+    height: 22px;
+    border-radius: 11px;
+    background: #354152;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    border: none;
+    vertical-align: middle;
+    transition: background 0.2s;
+}
+
+input[type="checkbox"].toggle::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #8fa1b3;
+    transition: transform 0.2s, background 0.2s;
+}
+
+input[type="checkbox"].toggle:checked {
+    background: #03e9f4;
+}
+
+input[type="checkbox"].toggle:checked::before {
+    transform: translateX(18px);
+    background: #020b14;
+}
+
+ /* Toggle switch */
+
+ /* Modals view (tags et listes) */
+
+.view-body {
+    margin-top: 12px;
+}
+
+.view-list {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(53, 65, 82, 0.5);
+}
+
+.view-list:last-child {
+    border-bottom: none;
+}
+
+.view-tags {
+    margin-top: 8px;
+}
+
+.tag {
+    display: inline-block;
+    background: rgba(53, 65, 82, 0.5);
+    border: 1px solid #354152;
+    border-radius: 12px;
+    padding: 3px 12px;
+    margin: 3px 4px 3px 0;
+    font-size: 13px;
+}
+
+.tag-city {
+    margin-left: 6px;
+    color: #8fa1b3;
+}
+
+ /* Modals view */
+
+ /* Modal */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+}
+
+/* display:flex ecrase l'attribut hidden : on le retablit explicitement */
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.modal {
+    width: 420px;
+    max-width: 92%;
+    background: #061021;
+    border: 1px solid #354152;
+    border-radius: 12px;
+    padding: 20px 26px 28px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    text-align: left;
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    color: #8fa1b3;
+    font-size: 24px;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    background: transparent;
+    color: #fff;
+}
+
+ /* Modal */
+
+ /* Onglets (admin) */
+
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 10px 0 20px;
+}
+
+.tab-btn {
+    background: transparent;
+    border: 1px solid #354152;
+    border-radius: 20px;
+    color: #fff;
+    font-size: 15px;
+    padding: 10px 26px;
+    cursor: pointer;
+}
+
+.tab-btn:hover {
+    background: #fff;
+    color: #020b14;
+}
+
+.tab-btn.active {
+    background: #354152;
+    color: #fff;
+}
+
+ /* Onglets (admin) */
+
+ /* Flash messages */
+
+.flash {
+    margin: 0 0 10px;
+    padding: 0;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Notification de soumission : sous l'input */
+.submit-flash {
+    margin-top: 14px;
+    text-align: center;
+}
+
+/* Notifications admin : sous le tableau */
+.admin-flash {
+    margin: 18px auto 0;
+    text-align: center;
+}
+
+.flash-success { color: #2ecc71; }
+.flash-error   { color: #ff4d4d; }
+
+ /* Flash messages */
+
+ /* KING */
+
+.king {
+  display: flex;
+  justify-content: center; /* Horizontally center the content */
+  align-items: center; /* Vertically center the content */
+}
+
+.king a {
+position: relative;
+display: inline-block;
+padding: 10px 20px;
+color: #03e9f4;
+font-size: 16px;
+text-decoration: none;
+text-transform: uppercase;
+overflow: hidden;
+transition: .5s;
+margin-top: 40px;
+letter-spacing: 4px;
+white-space: nowrap;
+}
+
+.king a:hover {
+background: #03e9f4;
+color: #fff;
+border-radius: 5px;
+box-shadow: 0 0 5px #03e9f4,
+            0 0 25px #03e9f4,
+            0 0 50px #03e9f4,
+            0 0 100px #03e9f4;
+}
+
+.king a span {
+position: absolute;
+display: block;
+}
+
+/* Le nom du roi est du texte inline, pas un des 4 traits animés de la bordure */
+.king a span#kingName {
+position: static;
+display: inline;
+}
+
+.king a span:nth-child(1) {
+top: 0;
+left: -100%;
+width: 100%;
+height: 2px;
+background: linear-gradient(90deg, transparent, #03e9f4);
+animation: btn-anim1 1s linear infinite;
+}
+
+@keyframes btn-anim1 {
+0% {
+  left: -100%;
+}
+50%,100% {
+  left: 100%;
+}
+}
+
+.king a span:nth-child(2) {
+top: -100%;
+right: 0;
+width: 2px;
+height: 100%;
+background: linear-gradient(180deg, transparent, #03e9f4);
+animation: btn-anim2 1s linear infinite;
+animation-delay: .25s
+}
+
+@keyframes btn-anim2 {
+0% {
+  top: -100%;
+}
+50%,100% {
+  top: 100%;
+}
+}
+
+.king a span:nth-child(3) {
+bottom: 0;
+right: -100%;
+width: 100%;
+height: 2px;
+background: linear-gradient(270deg, transparent, #03e9f4);
+animation: btn-anim3 1s linear infinite;
+animation-delay: .5s
+}
+
+@keyframes btn-anim3 {
+0% {
+  right: -100%;
+}
+50%,100% {
+  right: 100%;
+}
+}
+
+.king a span:nth-child(4) {
+bottom: -100%;
+left: 0;
+width: 2px;
+height: 100%;
+background: linear-gradient(360deg, transparent, #03e9f4);
+animation: btn-anim4 1s linear infinite;
+animation-delay: .75s
+}
+
+@keyframes btn-anim4 {
+0% {
+  bottom: -100%;
+}
+50%,100% {
+  bottom: 100%;
+}
+}
+
+/* KING */
+
+/* Admin */
+
+.admin-section {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+/* La table des battles a plus de colonnes : panneau plus large */
+#tab-battle.admin-section {
+    width: 96%;
+    max-width: 1300px;
+}
+
+.admin-section .table {
+    width: 100%;
+    max-width: 100%;
+}
+
+.table input[type="text"],
+.table input[type="password"],
+.table input[type="number"] {
+    border: none;
+    border-bottom: 1px solid #fff;
+    background: transparent;
+    outline: none;
+    height: 30px;
+    color: #fff;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.table input[type="number"] { width: 80px; }
+
+button {
+    border: none;
+    outline: none;
+    background: #354152;
+    color: #fff;
+    font-size: 14px;
+    border-radius: 20px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #fff;
+    color: #020b14;
+}
+
+.btn-del { background: #7a1f1f; }
+.btn-del:hover { background: #ff4d4d; color: #fff; }
+
+.actions { white-space: nowrap; }
+.actions form { display: inline; }
+
+.inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+}
+
+.inline-form input[type="text"],
+.inline-form input[type="password"],
+.inline-form input[type="number"] {
+    border: none;
+    border-bottom: 1px solid #fff;
+    background: transparent;
+    outline: none;
+    height: 34px;
+    color: #fff;
+    font-size: 14px;
+}
+
+.chk { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Admin */
+
+
+
+/* Animation king*/
+
+#confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;        /* au-dessus du contenu (le fond du body le masquait) */
+  pointer-events: none; /* ne bloque pas les clics */
+}
+
+canvas#confetti {
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+}
+
+/* Animation king*/
+
+/* ============================================================
+   Responsive - uniquement en max-width (le desktop reste intact)
+   ============================================================ */
+
+/* Tablette et en dessous */
+@media (max-width: 720px) {
+    .page-title { font-size: 22px; padding: 12px 0 40px; }
+
+    /* Header : moins de retrait pour tenir sur petit écran */
+    ul { padding-right: 16px; }
+    li a, .dropbtn { padding: 12px 12px; }
+
+    /* Profil : la table remplit la largeur */
+    .table { width: 100%; }
+
+    /* Bloc stats : resserré, retour à la ligne autorisé */
+    .stats { gap: 20px; }
+    .stat { min-width: 90px; padding: 14px 16px; }
+
+    /* Panneau admin : pleine largeur + barre d'outils qui s'enroule */
+    .admin-section,
+    #tab-battle.admin-section { width: 96%; max-width: 100%; }
+    .panel-toolbar { flex-wrap: wrap; }
+    .panel-search { max-width: 100%; }
+
+    /* Formulaires larges (config, battle) : pleine largeur */
+    .battle-form, .config-body { max-width: 100%; }
+
+    /* Bannière KING : un peu plus compacte */
+    .king a { font-size: 14px; letter-spacing: 2px; padding: 10px 16px; }
+    .king a { margin-top: 20px; }
+}
+
+/* Téléphone */
+@media (max-width: 480px) {
+    .page-title { font-size: 20px; padding-top: 8px; }
+
+    /* Stats empilées sur 3 colonnes serrées */
+    .stats { gap: 12px; }
+    .stat { min-width: 72px; padding: 12px; }
+    .stat-value { font-size: 20px; }
+
+    /* Onglets admin : plus compacts */
+    .tab-btn { padding: 8px 12px; font-size: 13px; }
+
+    /* Cellules de table un peu moins espacées */
+    .data-table th, .data-table td { padding: 10px 8px; }
+    .table th, .table td { padding: 8px 6px; }
+}

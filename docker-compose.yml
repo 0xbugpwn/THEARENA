@@ -1,0 +1,39 @@
+services:
+  mysql:
+    image: mariadb
+    restart: always
+    container_name: battlectf_mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-battlectf}
+      - MYSQL_USER=${MYSQL_USER:?set MYSQL_USER in .env}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+    hostname: mysql
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build: ./
+    container_name: battlectf_web
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - SECRET_KEY=${SECRET_KEY:?set SECRET_KEY in .env}
+      - DATABASE_URL=mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql/${MYSQL_DATABASE:-battlectf}
+      - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-0}
+      - SESSION_HOURS=${SESSION_HOURS:-8}
+      - FIRST_BLOOD_BONUS_PCT=${FIRST_BLOOD_BONUS_PCT:-20}
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

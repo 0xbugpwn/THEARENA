@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}PROFILE | {{ event_name }}{% endblock %}
+
+{% block content %}
+<br><br>
+
+<!-- Stats de soumission -->
+<h1>
+    <i class="fa-solid fa-chart-simple"></i> {{ user.username }}
+    {% if user.country %}
+    <img class="flag" src="{{ url_for('static', filename='flags/' ~ user.country|lower ~ '.png') }}" alt="{{ user.country }}" title="{{ user.country }}">
+    {% endif %}
+</h1>
+<div class="stats">
+    <div class="stat">
+        <span class="stat-value">{{ stats.king }}</span>
+        <span class="stat-label">King</span>
+    </div>
+    <div class="stat">
+        <span class="stat-value">{{ stats.points }}</span>
+        <span class="stat-label">Score</span>
+    </div>
+    <div class="stat">
+        <span class="stat-value">{{ stats.solved }}</span>
+        <span class="stat-label">Flags</span>
+    </div>
+</div>
+<!-- Stats de soumission -->
+<br><br>
+
+<h1>Your Submitted Flags</h1>
+<br>
+
+<div class="scores">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Flag Name</th>
+                <th>Battle</th>
+                <th>Submission Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for submission, flag_name, battle_name in submissions %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                    {{ flag_name }}
+                    {% if submission.first_blood %}
+                    <span class="first-blood" title="First blood"><i class="fa-solid fa-droplet"></i> first blood</span>
+                    {% endif %}
+                </td>
+                <td>{{ battle_name or '' }}</td>
+                <td>{{ submission.submission_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No flags submitted yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

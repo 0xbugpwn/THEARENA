@@ -1,0 +1,597 @@
+{% extends "base.html" %}
+{% block title %}ADMIN | {{ event_name }}{% endblock %}
+
+{% block content %}
+<br><br>
+<h1><i class="fa-solid fa-gear"></i> Admin Panel</h1>
+
+<!-- Menu des sections -->
+<div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="flags"><i class="fa-solid fa-flag"></i> Flags</button>
+    <button type="button" class="tab-btn" data-tab="users"><i class="fa-solid fa-users"></i> Users</button>
+    <button type="button" class="tab-btn" data-tab="battle"><i class="fa-solid fa-shield-halved"></i> Battles</button>
+    <button type="button" class="tab-btn" data-tab="config"><i class="fa-solid fa-sliders"></i> Config</button>
+</div>
+
+<!-- ============ FLAGS ============ -->
+<div class="admin-section tab-panel" id="tab-flags">
+    <div class="panel">
+        <div class="panel-toolbar">
+            <div class="panel-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="flagSearch" placeholder="Search flag">
+            </div>
+            <button type="button" class="btn-accent" id="openFlagModal"><i class="fa-solid fa-plus"></i> Add Flag</button>
+        </div>
+
+        <div class="table-scroll">
+        <table class="data-table" id="flagsTable">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Code</th><th>Name</th><th>Points</th><th>King</th><th>Battle</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for flag in flags %}
+                <tr>
+                    <form action="{{ url_for('admin_flag_edit', flag_id=flag.id) }}" method="post">
+                        <td>{{ flag.id }}</td>
+                        <td><input type="text" name="flag_code" value="{{ flag.flag_code }}"></td>
+                        <td><input type="text" name="flag_name" value="{{ flag.flag_name }}"></td>
+                        <td><input type="number" name="flag_points" value="{{ flag.flag_points }}"></td>
+                        <td><input type="checkbox" class="toggle" name="is_king" {% if flag.is_king %}checked{% endif %}></td>
+                        <td>
+                            <select name="battle_id">
+                                <option value="">None</option>
+                                {% for b in battles %}
+                                <option value="{{ b.id }}" {% if flag.battle_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td class="actions">
+                            {{ csrf_field() }}<button type="submit" class="icon-btn" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+                    </form>
+                            <form action="{{ url_for('admin_flag_delete', flag_id=flag.id) }}" method="post"
+                                  onsubmit="return confirm('Delete this flag?');">
+                                {{ csrf_field() }}<button type="submit" class="icon-btn icon-btn-danger" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <div class="panel-footer">Showing <b>{{ flags|length }}</b> flags</div>
+    </div>
+</div>
+
+<!-- ============ USERS ============ -->
+<div class="admin-section tab-panel" id="tab-users" hidden>
+    <div class="panel">
+        <div class="panel-toolbar">
+            <div class="panel-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="userSearch" placeholder="Search user">
+            </div>
+            <button type="button" class="btn-accent" id="openUserModal"><i class="fa-solid fa-plus"></i> Add User</button>
+        </div>
+
+        <div class="table-scroll">
+        <table class="data-table" id="usersTable">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Username</th><th>Country</th><th>Points</th><th>Admin</th><th>Battle</th><th>New password</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <form action="{{ url_for('admin_user_edit', user_id=user.id) }}" method="post">
+                        <td>{{ user.id }}</td>
+                        <td>
+                            <div class="cell-with-flag">
+                                <input type="text" name="username" value="{{ user.username }}" size="{{ user.username|length or 1 }}">
+                                {% if user.country %}
+                                <img class="flag" src="{{ url_for('static', filename='flags/' ~ user.country|lower ~ '.png') }}" alt="{{ user.country }}" title="{{ user.country }}">
+                                {% endif %}
+                                {% if users_info[user.id].shared_ip_with %}
+                                <i class="fa-solid fa-triangle-exclamation shared-warn" title="Shares an IP with: {{ users_info[user.id].shared_ip_with|join(', ') }}"></i>
+                                {% endif %}
+                                {% if users_info[user.id].shared_account %}
+                                <i class="fa-solid fa-user-group shared-acc-warn" title="Possible shared account: {{ users_info[user.id].shared_account|join('; ') }}"></i>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <select name="country">
+                                <option value="">None</option>
+                                {% for code, cname in countries %}
+                                <option value="{{ code }}" {% if user.country == code %}selected{% endif %}>{{ cname }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td><span class="readonly-val">{{ points_by_user.get(user.id, 0) }}</span></td>
+                        <td><input type="checkbox" class="toggle admin-toggle" name="is_admin" {% if user.is_admin %}checked{% endif %}></td>
+                        <td>
+                            <select name="battle_id" class="battle-select" {% if user.is_admin %}disabled{% endif %}>
+                                <option value="">None</option>
+                                {% for b in battles %}
+                                <option value="{{ b.id }}" {% if user.battle_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td><input type="password" name="password" placeholder="(unchanged)"></td>
+                        <td class="actions">
+                            {{ csrf_field() }}<button type="submit" class="icon-btn" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+                    </form>
+                            <button type="button" class="icon-btn view-user" data-id="{{ user.id }}" title="View"><i class="fa-solid fa-eye"></i></button>
+                            <form action="{{ url_for('admin_user_delete', user_id=user.id) }}" method="post"
+                                  onsubmit="return confirm('Delete this user?');">
+                                {{ csrf_field() }}<button type="submit" class="icon-btn icon-btn-danger" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <div class="panel-footer">Showing <b>{{ users|length }}</b> users</div>
+    </div>
+</div>
+
+<!-- ============ BATTLES ============ -->
+<div class="admin-section tab-panel" id="tab-battle" hidden>
+    <div class="panel">
+        <div class="panel-toolbar">
+            <div class="panel-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="battleSearch" placeholder="Search battle">
+            </div>
+            <button type="button" class="btn-accent" id="openBattleModal"><i class="fa-solid fa-plus"></i> Add Battle</button>
+        </div>
+
+        <div class="table-scroll">
+        <table class="data-table" id="battlesTable">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Name</th><th>Machine</th><th>Author</th><th>Difficulty</th><th>Target</th><th>Start at</th><th>Duration (min)</th><th>Status</th><th>King</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in battles %}
+                <tr>
+                    <form action="{{ url_for('admin_battle_edit', battle_id=b.id) }}" method="post">
+                        <td>{{ b.id }}</td>
+                        <td><input type="text" name="name" value="{{ b.name }}"></td>
+                        <td><input type="text" name="machine" value="{{ b.machine }}"></td>
+                        <td><input type="text" name="author" value="{{ b.author }}"></td>
+                        <td>
+                            <select name="difficulty">
+                                {% for level in ['easy', 'medium', 'hard', 'insane'] %}
+                                <option value="{{ level }}" {% if b.difficulty == level %}selected{% endif %}>{{ level }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td><input type="text" name="target" value="{{ b.target }}"></td>
+                        <td><input type="datetime-local" name="start_at" value="{{ start_local.get(b.id, '') }}"></td>
+                        <td><input type="number" name="duration" min="0" value="{{ b.duration if b.duration is not none else '' }}"></td>
+                        <td>
+                            <select name="status">
+                                {% for st in ['UPCOMING', 'ONGOING', 'PAUSED', 'END'] %}
+                                <option value="{{ st }}" {% if (b.status or 'UPCOMING') == st %}selected{% endif %}>{{ st }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td><span class="readonly-val">{{ king_by_battle.get(b.id) or '' }}</span></td>
+                        <td class="actions">
+                            {{ csrf_field() }}<button type="submit" class="icon-btn" title="Save"><i class="fa-solid fa-floppy-disk"></i></button>
+                    </form>
+                            <button type="button" class="icon-btn view-battle" data-id="{{ b.id }}" title="View"><i class="fa-solid fa-eye"></i></button>
+                            <form action="{{ url_for('admin_battle_delete', battle_id=b.id) }}" method="post"
+                                  onsubmit="return confirm('Delete this battle?');">
+                                {{ csrf_field() }}<button type="submit" class="icon-btn icon-btn-danger" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <div class="panel-footer">Showing <b>{{ battles|length }}</b> battles</div>
+    </div>
+</div>
+
+<!-- ============ CONFIG ============ -->
+<div class="admin-section tab-panel" id="tab-config" hidden>
+    <div class="panel">
+        <div class="config-body">
+            <form action="{{ url_for('admin_config_save') }}" method="post" class="battle-form">
+                {{ csrf_field() }}
+                <label for="cfg_event">Event name</label>
+                <input type="text" id="cfg_event" name="event_name" value="{{ current_event }}" maxlength="100">
+                <p class="hint">Shown in page titles and the footer. Default: battleCTF.</p>
+
+                <label for="cfg_tz">Display timezone</label>
+                <select id="cfg_tz" name="display_timezone">
+                    {% for tz in timezones %}
+                    <option value="{{ tz }}" {% if tz == current_tz %}selected{% endif %}>{{ tz }}</option>
+                    {% endfor %}
+                </select>
+                <p class="hint">All dates and times on the site are displayed in this timezone
+                    (battle start, countdown, king since…). Battle start times you enter are
+                    interpreted in it. Storage stays in UTC.</p>
+                <button type="submit">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="admin-flash">{% include "_flashes.html" %}</div>
+<br><br>
+
+<!-- Modal : ajout de flag -->
+<div class="modal-overlay" id="flagModal" hidden>
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Add a flag</h3>
+            <button type="button" class="modal-close" title="Close">&times;</button>
+        </div>
+        <form action="{{ url_for('admin_flag_create') }}" method="post" class="battle-form">
+            <label for="new_flag_code">Flag code</label>
+            <input type="text" id="new_flag_code" name="flag_code" required>
+
+            <label for="new_flag_name">Name</label>
+            <input type="text" id="new_flag_name" name="flag_name" required>
+
+            <label for="new_flag_points">Points</label>
+            <input type="number" id="new_flag_points" name="flag_points" value="0">
+
+            <label for="new_flag_battle">Battle</label>
+            <select id="new_flag_battle" name="battle_id">
+                <option value="">None</option>
+                {% for b in battles %}
+                <option value="{{ b.id }}">{{ b.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="chk"><input type="checkbox" class="toggle" name="is_king"> King flag</label>
+
+            {{ csrf_field() }}<button type="submit">Create</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal : ajout d'utilisateur -->
+<div class="modal-overlay" id="userModal" hidden>
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Add a user</h3>
+            <button type="button" class="modal-close" title="Close">&times;</button>
+        </div>
+        <form action="{{ url_for('admin_user_create') }}" method="post" class="battle-form">
+            <label for="new_username">Username</label>
+            <input type="text" id="new_username" name="username" required>
+
+            <label for="new_password">Password</label>
+            <input type="password" id="new_password" name="password" required>
+
+            <label for="new_user_country">Country</label>
+            <select id="new_user_country" name="country">
+                <option value="">None</option>
+                {% for code, cname in countries %}
+                <option value="{{ code }}">{{ cname }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="new_user_battle">Battle</label>
+            <select id="new_user_battle" name="battle_id">
+                <option value="">None</option>
+                {% for b in battles %}
+                <option value="{{ b.id }}">{{ b.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label class="chk"><input type="checkbox" class="toggle admin-toggle" name="is_admin"> Admin</label>
+
+            {{ csrf_field() }}<button type="submit">Create</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal : ajout de battle -->
+<div class="modal-overlay" id="battleModal" hidden>
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Add a battle</h3>
+            <button type="button" class="modal-close" title="Close">&times;</button>
+        </div>
+        <form action="{{ url_for('admin_battle_create') }}" method="post" class="battle-form">
+            <label for="new_battle_name">Battle name</label>
+            <input type="text" id="new_battle_name" name="name" required>
+
+            <label for="new_battle_machine">Machine</label>
+            <input type="text" id="new_battle_machine" name="machine" required>
+
+            <label for="new_battle_author">Author</label>
+            <input type="text" id="new_battle_author" name="author" required>
+
+            <label for="new_battle_difficulty">Difficulty</label>
+            <select id="new_battle_difficulty" name="difficulty">
+                {% for level in ['easy', 'medium', 'hard', 'insane'] %}
+                <option value="{{ level }}" {% if level == 'hard' %}selected{% endif %}>{{ level }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="new_battle_target">Target (IP)</label>
+            <input type="text" id="new_battle_target" name="target" required>
+
+            <label for="new_battle_start_at">Start at <span class="hint">({{ current_tz }})</span></label>
+            <input type="datetime-local" id="new_battle_start_at" name="start_at">
+
+            <label for="new_battle_duration">Duration (min)</label>
+            <input type="number" id="new_battle_duration" name="duration" min="0">
+
+            {{ csrf_field() }}<button type="submit">Create</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal : view user -->
+<div class="modal-overlay" id="userViewModal" hidden>
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-user"></i> <span id="uvTitle"></span></h3>
+            <button type="button" class="modal-close" title="Close">&times;</button>
+        </div>
+        <div class="view-body">
+            <div class="battle-row"><span class="battle-label">Country</span><span class="battle-value" id="uvCountry"></span></div>
+            <div class="battle-row"><span class="battle-label">Points</span><span class="battle-value" id="uvPoints"></span></div>
+            <div class="battle-row"><span class="battle-label">Admin</span><span class="battle-value" id="uvAdmin"></span></div>
+            <div class="battle-row"><span class="battle-label">Battle</span><span class="battle-value" id="uvBattle"></span></div>
+            <div class="battle-row"><span class="battle-label">Last login</span><span class="battle-value" id="uvLastLogin"></span></div>
+            <div class="battle-row"><span class="battle-label">Last logout</span><span class="battle-value" id="uvLastLogout"></span></div>
+            <div class="view-list">
+                <span class="battle-label">IPs</span>
+                <div class="view-tags" id="uvIps"></div>
+            </div>
+            <div class="view-list">
+                <span class="battle-label">Battles played</span>
+                <div class="view-tags" id="uvBattles"></div>
+            </div>
+            <div class="battle-row">
+                <span class="battle-label">Devices / IPs</span>
+                <span class="battle-value" id="uvDevices"></span>
+            </div>
+            <div class="view-list" id="uvSharedRow" hidden>
+                <span class="battle-label"><i class="fa-solid fa-triangle-exclamation"></i> Shares IP with</span>
+                <div class="view-tags" id="uvShared"></div>
+            </div>
+            <div class="view-list" id="uvSharedAccRow" hidden>
+                <span class="battle-label warn-label"><i class="fa-solid fa-user-group"></i> Shared account?</span>
+                <div class="view-tags" id="uvSharedAcc"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal : view battle -->
+<div class="modal-overlay" id="battleViewModal" hidden>
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-shield-halved"></i> <span id="bvTitle"></span></h3>
+            <button type="button" class="modal-close" title="Close">&times;</button>
+        </div>
+        <div class="view-body">
+            <div class="battle-row"><span class="battle-label">Machine</span><span class="battle-value" id="bvMachine"></span></div>
+            <div class="battle-row"><span class="battle-label">Author</span><span class="battle-value" id="bvAuthor"></span></div>
+            <div class="battle-row"><span class="battle-label">Difficulty</span><span class="battle-value" id="bvDifficulty"></span></div>
+            <div class="battle-row"><span class="battle-label">Target</span><span class="battle-value battle-target" id="bvTarget"></span></div>
+            <div class="battle-row"><span class="battle-label">Start at</span><span class="battle-value" id="bvStartAt"></span></div>
+            <div class="battle-row"><span class="battle-label">Duration</span><span class="battle-value" id="bvDuration"></span></div>
+            <div class="battle-row"><span class="battle-label">Status</span><span class="battle-value" id="bvStatus"></span></div>
+            <div class="battle-row"><span class="battle-label">King</span><span class="battle-value" id="bvKing"></span></div>
+            <div class="view-list">
+                <span class="battle-label">Users</span>
+                <div class="view-tags" id="bvUsers"></div>
+            </div>
+            <div class="view-list">
+                <span class="battle-label">Flags</span>
+                <div class="view-tags" id="bvFlags"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* Onglets */
+(function () {
+    var buttons = document.querySelectorAll(".tab-btn");
+
+    function activate(name) {
+        buttons.forEach(function (b) {
+            b.classList.toggle("active", b.dataset.tab === name);
+        });
+        document.querySelectorAll(".tab-panel").forEach(function (p) {
+            p.hidden = (p.id !== "tab-" + name);
+        });
+    }
+
+    buttons.forEach(function (b) {
+        b.addEventListener("click", function () {
+            activate(b.dataset.tab);
+            history.replaceState(null, "", "#" + b.dataset.tab);
+        });
+    });
+
+    var hash = location.hash.replace("#", "");
+    if (["users", "flags", "battle", "config"].indexOf(hash) !== -1) activate(hash);
+})();
+
+/* Modals : fermeture generique + ouverture des modals d'ajout */
+(function () {
+    document.querySelectorAll(".modal-overlay").forEach(function (m) {
+        m.querySelector(".modal-close").addEventListener("click", function () {
+            m.hidden = true;
+        });
+        m.addEventListener("click", function (e) {
+            if (e.target === m) m.hidden = true;
+        });
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            document.querySelectorAll(".modal-overlay").forEach(function (m) {
+                m.hidden = true;
+            });
+        }
+    });
+
+    function initModal(btnId, modalId) {
+        var modal = document.getElementById(modalId);
+        document.getElementById(btnId).addEventListener("click", function () {
+            modal.hidden = false;
+            var first = modal.querySelector("input");
+            if (first) first.focus();
+        });
+    }
+
+    initModal("openFlagModal", "flagModal");
+    initModal("openUserModal", "userModal");
+    initModal("openBattleModal", "battleModal");
+})();
+
+/* Modals view : remplis depuis les donnees serveur */
+(function () {
+    var USERS_INFO = {{ users_info|tojson }};
+    var BATTLES_INFO = {{ battles_info|tojson }};
+
+    function flagImg(countryCode) {
+        if (!countryCode) return null;
+        var img = document.createElement("img");
+        img.className = "flag";
+        img.src = "/static/flags/" + countryCode + ".png";
+        img.alt = countryCode.toUpperCase();
+        return img;
+    }
+
+    function fillTags(el, values) {
+        el.innerHTML = "";
+        if (!values || values.length === 0) {
+            el.textContent = "None";
+            return;
+        }
+        values.forEach(function (v) {
+            var tag = document.createElement("span");
+            tag.className = "tag";
+            if (typeof v === "object") {
+                /* {username|text, country, city} : drapeau colle au texte, puis ville */
+                tag.appendChild(document.createTextNode(v.username || v.text));
+                var img = flagImg(v.country);
+                if (img) {
+                    if (v.country_name) img.title = v.country_name;
+                    tag.appendChild(img);
+                }
+                if (v.city) {
+                    var city = document.createElement("span");
+                    city.className = "tag-city";
+                    city.textContent = v.city;
+                    tag.appendChild(city);
+                }
+            } else {
+                tag.textContent = v;
+            }
+            el.appendChild(tag);
+        });
+    }
+
+    function text(id, value) {
+        document.getElementById(id).textContent = (value === null || value === undefined || value === "") ? "None" : value;
+    }
+
+    document.querySelectorAll(".view-user").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var info = USERS_INFO[btn.dataset.id];
+            if (!info) return;
+            text("uvTitle", info.username);
+            /* Country avec le drapeau a droite */
+            var cEl = document.getElementById("uvCountry");
+            cEl.innerHTML = "";
+            cEl.appendChild(document.createTextNode(info.country || "None"));
+            var cImg = flagImg(info.country_code);
+            if (cImg) cEl.appendChild(cImg);
+            text("uvPoints", info.points);
+            text("uvAdmin", info.is_admin ? "Yes" : "No");
+            text("uvBattle", info.battle);
+            text("uvLastLogin", info.last_login);
+            text("uvLastLogout", info.last_logout);
+            fillTags(document.getElementById("uvIps"), info.ips);
+            fillTags(document.getElementById("uvBattles"), info.battles);
+            text("uvDevices", (info.device_count || 0) + " device(s) / " + (info.ip_count || 0) + " IP(s)");
+            var shared = info.shared_ip_with || [];
+            document.getElementById("uvSharedRow").hidden = shared.length === 0;
+            fillTags(document.getElementById("uvShared"), shared);
+            var sharedAcc = info.shared_account || [];
+            document.getElementById("uvSharedAccRow").hidden = sharedAcc.length === 0;
+            fillTags(document.getElementById("uvSharedAcc"), sharedAcc);
+            document.getElementById("userViewModal").hidden = false;
+        });
+    });
+
+    document.querySelectorAll(".view-battle").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var info = BATTLES_INFO[btn.dataset.id];
+            if (!info) return;
+            text("bvTitle", info.name);
+            text("bvMachine", info.machine);
+            text("bvAuthor", info.author);
+            text("bvDifficulty", (info.difficulty || "").toUpperCase());
+            text("bvTarget", info.target);
+            text("bvStartAt", info.start_at);
+            text("bvDuration", info.duration !== null ? info.duration + " min" : null);
+            text("bvStatus", info.status);
+            text("bvKing", info.king);
+            fillTags(document.getElementById("bvUsers"), info.users);
+            fillTags(document.getElementById("bvFlags"), info.flags);
+            document.getElementById("battleViewModal").hidden = false;
+        });
+    });
+})();
+
+/* Un admin n'est jamais player : le toggle Admin desactive le select Battle */
+(function () {
+    document.querySelectorAll(".admin-toggle").forEach(function (toggle) {
+        var form = toggle.closest("form");
+        var select = form ? form.querySelector(".battle-select, select[name='battle_id']") : null;
+        if (!select) return;
+        function sync() {
+            select.disabled = toggle.checked;
+            if (toggle.checked) select.value = "";
+        }
+        toggle.addEventListener("change", sync);
+    });
+})();
+
+/* Recherche dans les tables */
+(function () {
+    function initSearch(inputId, tableId) {
+        document.getElementById(inputId).addEventListener("input", function () {
+            var q = this.value.toLowerCase();
+            document.querySelectorAll("#" + tableId + " tbody tr").forEach(function (tr) {
+                var text = tr.textContent.toLowerCase();
+                tr.querySelectorAll("input, select").forEach(function (el) {
+                    text += " " + (el.value || "").toLowerCase();
+                });
+                tr.hidden = q !== "" && text.indexOf(q) === -1;
+            });
+        });
+    }
+
+    initSearch("flagSearch", "flagsTable");
+    initSearch("userSearch", "usersTable");
+    initSearch("battleSearch", "battlesTable");
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}PLAY | {{ event_name }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title"><i class="fa-solid fa-play"></i> Play</h1>
+
+<!-- Ligne 1 : Graphe | Battle -->
+<div class="play-row play-row-center">
+    <div class="play-main">
+        <div class="graph-box">
+            <canvas id="scoreGraph"></canvas>
+            <p id="graphEmpty" class="graph-empty" hidden>No submissions yet.</p>
+        </div>
+    </div>
+
+    <div class="play-side">
+        <div class="battle-box" id="battleBox">
+            {% if battle %}
+            <div class="battle-row"><span class="battle-label">Battle</span><span class="battle-value" data-f="name">{{ battle.name }}</span></div>
+            <div class="battle-row"><span class="battle-label">Machine</span><span class="battle-value" data-f="machine">{{ battle.machine }}</span></div>
+            <div class="battle-row"><span class="battle-label">Author</span><span class="battle-value" data-f="author">{{ battle.author }}</span></div>
+            <div class="battle-row"><span class="battle-label">Difficulty</span><span class="battle-value battle-diff-{{ battle.difficulty|lower }}" data-f="difficulty">{{ battle.difficulty }}</span></div>
+            <div class="battle-row"><span class="battle-label">Target</span><span class="battle-value battle-target" data-f="target">{{ battle.target }}</span></div>
+            <div class="battle-row"><span class="battle-label">Status</span><span class="battle-value battle-status-{{ (battle.status or 'UPCOMING')|lower }}" data-f="status">{{ battle.status or 'UPCOMING' }}</span></div>
+            <div class="battle-row"><span class="battle-label">Time left</span><span class="battle-value" id="battleCountdown">{{ '...' if battle_remaining is not none else 'No limit' }}</span></div>
+            <div class="battle-row" id="kingSinceRow" {% if not king_since %}hidden{% endif %}>
+                <span class="battle-label">King since</span>
+                <span class="battle-value" data-f="king_since">{{ king_since or '' }}</span>
+            </div>
+            {% else %}
+            <p class="battle-empty">No active battle.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Ligne 2 : Scoreboard + Soumission | King -->
+<div class="play-row play-row-center">
+    <div class="play-main">
+        <div class="scores" id="scoreboard">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <td><b>Rank</b></td>
+                        <td><b>User</b></td>
+                        <td>Flags</td>
+                        <td><b>Score</b></td>
+                    </tr>
+                </thead>
+                <tbody id="scoreboardBody">
+                    {% for row in scoreboard %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            {{ row.username }}
+                            {% if row.country %}
+                            <img class="flag" src="{{ url_for('static', filename='flags/' ~ row.country|lower ~ '.png') }}" alt="{{ row.country }}" title="{{ row.country }}">
+                            {% endif %}
+                        </td>
+                        <td>{{ row.flags }}</td>
+                        <td>{{ row.points }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if input_present %}
+        <div class="flag-box" id="submission" {% if not (can_submit or admin_dryrun) %}hidden{% endif %}>
+            {% if admin_dryrun %}
+            <p class="dryrun-note"><i class="fa-solid fa-flask"></i> Admin dry-run: submissions are checked, not recorded.</p>
+            {% endif %}
+            <form action="{{ url_for('play') }}" method="post">
+                {{ csrf_field() }}
+                <input type="text" id="flag_code" name="flag_code" placeholder="Flag Submission" required>
+                <input type="submit" name="submit_flag" value="Submit">
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="submit-flash">{% include "_flashes.html" %}</div>
+    </div>
+
+    <div class="play-side">
+        <div class="king">
+            <a>
+                <span></span><span></span><span></span><span></span>
+                KING: <span id="kingName">{{ king_username or '' }}</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+/* ---------- Graphe (rafraîchi périodiquement) ---------- */
+var chart = null;
+var palette = ["#3987e5", "#199e70", "#c98500", "#9085e9", "#e66767"];
+
+var DISPLAY_TZ = "{{ display_timezone }}";
+function fmtTime(v) {
+    var d = new Date(v);
+    return d.toLocaleDateString([], { month: "short", day: "numeric", timeZone: DISPLAY_TZ })
+        + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", timeZone: DISPLAY_TZ });
+}
+
+function renderGraph(data) {
+    var series = data.series.filter(function (s) { return s.points.length > 0; });
+    var isEmpty = series.length === 0;
+    document.getElementById("graphEmpty").hidden = !isEmpty;
+
+    var datasets = series.map(function (s, i) {
+        return {
+            label: s.username,
+            data: s.points.map(function (p) { return { x: new Date(p.x).getTime(), y: p.y }; }),
+            borderColor: palette[i], backgroundColor: palette[i],
+            borderWidth: 2, pointRadius: 3, pointHitRadius: 12, tension: 0
+        };
+    });
+
+    if (chart) {
+        chart.data.datasets = datasets;
+        chart.options.plugins.legend.display = !isEmpty;
+        chart.update();
+        return;
+    }
+
+    var legendOpts = {
+        display: !isEmpty,
+        position: "bottom",
+        labels: { color: "#fff", usePointStyle: true, pointStyle: "circle", boxWidth: 8, boxHeight: 8 }
+    };
+
+    chart = new Chart(document.getElementById("scoreGraph"), {
+        type: "line",
+        data: { datasets: datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: "nearest", intersect: false },
+            plugins: {
+                legend: legendOpts,
+                tooltip: { callbacks: { title: function (items) { return fmtTime(items[0].parsed.x); } } }
+            },
+            scales: {
+                x: { type: "linear", min: isEmpty ? Date.now() - 6 * 3600 * 1000 : undefined,
+                     max: isEmpty ? Date.now() : undefined,
+                     ticks: { color: "#8fa1b3", maxTicksLimit: 6, callback: function (v) { return fmtTime(v); } },
+                     grid: { color: "rgba(255, 255, 255, 0.07)" } },
+                y: { beginAtZero: true, suggestedMax: isEmpty ? 100 : undefined,
+                     title: { display: true, text: "Score", color: "#8fa1b3" },
+                     ticks: { color: "#8fa1b3" }, grid: { color: "rgba(255, 255, 255, 0.07)" } }
+            }
+        }
+    });
+}
+
+function refreshGraph() {
+    fetch("{{ url_for('scoreboard_graph') }}").then(function (r) { return r.json(); }).then(renderGraph);
+}
+
+/* ---------- État Play (scoreboard, battle, king, input) ---------- */
+var DIFF_CLASSES = ["battle-diff-easy", "battle-diff-medium", "battle-diff-hard", "battle-diff-insane"];
+var STATUS_CLASSES = ["battle-status-upcoming", "battle-status-ongoing", "battle-status-paused", "battle-status-end"];
+var countdown = { status: null, remaining: null, startIn: null };
+var initialConfetti = {{ 'true' if show_confetti else 'false' }};
+
+function setField(name, value) {
+    var el = document.querySelector('#battleBox [data-f="' + name + '"]');
+    if (el) el.textContent = value == null ? "" : value;
+    return el;
+}
+
+function renderScoreboard(rows) {
+    var body = document.getElementById("scoreboardBody");
+    body.innerHTML = "";
+    rows.forEach(function (row, i) {
+        var tr = document.createElement("tr");
+        var flag = row.country
+            ? ' <img class="flag" src="/static/flags/' + row.country + '.png" alt="' + row.country + '">'
+            : "";
+        tr.innerHTML = "<td>" + (i + 1) + "</td><td>" + escapeHtml(row.username) + flag +
+            "</td><td>" + row.flags + "</td><td>" + row.points + "</td>";
+        body.appendChild(tr);
+    });
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
+function applyState(state) {
+    /* Un roi apparaît/disparaît -> on recharge (confettis + bannière) */
+    if (state.confetti !== initialConfetti) { location.reload(); return; }
+
+    renderScoreboard(state.scoreboard);
+
+    var b = state.battle;
+    if (b) {
+        setField("name", b.name);
+        setField("machine", b.machine);
+        setField("author", b.author);
+        var diff = setField("difficulty", b.difficulty);
+        if (diff) { DIFF_CLASSES.forEach(function (c) { diff.classList.remove(c); }); diff.classList.add("battle-diff-" + b.difficulty.toLowerCase()); }
+        setField("target", b.target);
+        var st = setField("status", b.status);
+        if (st) { STATUS_CLASSES.forEach(function (c) { st.classList.remove(c); }); st.classList.add("battle-status-" + b.status.toLowerCase()); }
+
+        var ksRow = document.getElementById("kingSinceRow");
+        if (ksRow) { ksRow.hidden = !b.king_since; setField("king_since", b.king_since); }
+
+        var kn = document.getElementById("kingName");
+        if (kn) kn.textContent = b.king || "";
+
+        countdown.status = b.status;
+        countdown.remaining = b.remaining;
+        countdown.startIn = b.start_in;
+    }
+
+    /* Visibilité de l'input : suit can_submit (players) ou is_admin (dry-run) */
+    var sub = document.getElementById("submission");
+    if (sub) sub.hidden = !(state.can_submit || state.is_admin);
+}
+
+function refreshState() {
+    fetch("{{ url_for('api_play_state') }}").then(function (r) { return r.json(); }).then(applyState);
+}
+
+/* ---------- Compte à rebours local (resynchronisé à chaque poll) ---------- */
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function fmtDur(total) {
+    var d = Math.floor(total / 86400), h = Math.floor((total % 86400) / 3600),
+        m = Math.floor((total % 3600) / 60), s = total % 60;
+    return (d > 0 ? d + "d " : "") + pad(h) + ":" + pad(m) + ":" + pad(s);
+}
+
+setInterval(function () {
+    var el = document.getElementById("battleCountdown");
+    if (!el) return;
+    var c = countdown;
+    if (c.status === "END") { el.textContent = "Ended"; return; }
+    if (c.remaining === null || c.remaining === undefined) { el.textContent = "No limit"; return; }
+    if (c.status === "PAUSED") { el.textContent = fmtDur(c.remaining) + " (paused)"; return; }
+    if (c.status === "UPCOMING") {
+        if (c.startIn === null || c.startIn === undefined) { el.textContent = fmtDur(c.remaining); return; }
+        if (c.startIn <= 0) { refreshState(); return; }
+        el.textContent = "Starts in " + fmtDur(c.startIn);
+        c.startIn -= 1;
+        return;
+    }
+    if (c.remaining <= 0) { refreshState(); return; }
+    el.textContent = fmtDur(c.remaining);
+    c.remaining -= 1;
+}, 1000);
+
+/* Init + polling */
+{% if battle %}
+countdown.status = "{{ battle.status or 'UPCOMING' }}";
+countdown.remaining = {{ battle_remaining if battle_remaining is not none else 'null' }};
+countdown.startIn = {{ battle_start_in if battle_start_in is not none else 'null' }};
+{% endif %}
+refreshGraph();
+setInterval(refreshGraph, 10000);
+setInterval(refreshState, 5000);
+</script>
+{% endblock %}

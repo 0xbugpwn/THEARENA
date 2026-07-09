@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ event_name }}{% endblock %}</title>
+    <link href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}" rel="stylesheet" type="text/css">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet" type="text/css" media="all">
+</head>
+<body>
+    <!-- header -->
+    <ul>
+        <li><a href="{{ url_for('play') }}">Play</a></li>
+        {% if session_username %}
+        <li class="dropdown">
+            <a href="javascript:void(0)" class="dropbtn avatar"><i class="fa-solid fa-circle-user"></i></a>
+            <div class="dropdown-content">
+                <a href="{{ url_for('profile') }}"><i class="fa-solid fa-user"></i> Profile</a>
+                {% if session_is_admin %}
+                <a href="{{ url_for('admin') }}"><i class="fa-solid fa-gear"></i> Admin</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </li>
+        {% else %}
+        <li><a href="{{ url_for('login') }}"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+        {% endif %}
+    </ul>
+    <!-- header -->
+
+    {% block content %}{% endblock %}
+
+    <footer class="footer">
+        <div>
+            <small>Powered by <a href="#" style="text-decoration:none;color:#0059b2;">BUG|PWN Team</a> , THE ARENA</small>
+        </div>
+    </footer>
+
+    {% if show_confetti %}
+    <div id="confetti-container"><canvas id="confetti"></canvas></div>
+    <script src="{{ url_for('static', filename='js/confetti.js') }}"></script>
+    {% endif %}
+</body>
+</html>
