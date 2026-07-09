@@ -1,11 +1,11 @@
-# THE ARENA - CTF platform (Flask)
+# THE ARENA
 
 A "battle" CTF competition platform: real-time scoreboard, flags tied to
 battles, a **King** system, **first blood** bonus, and a full admin panel.
 
 ![THE ARENA Community - Play page](docs/screenshots/play.png)
 
-> This repository is **THE ARENA Community** - the free, source-available
+> This repository is **THE ARENA Community** , the free, source-available
 > edition for **noncommercial** use. A separate, fully commercial **THE ARENA
 > Pro** edition also exists. See [Editions](#editions).
 
@@ -29,23 +29,23 @@ THE ARENA comes in two editions. **This repository is the Community edition.**
   additional features, and support. Learn more or get it: **https://bugpwn.com/contact.html**.
 
 If you need to use THE ARENA **commercially** (sell it, or run a paid service
-based on it), the Community license does not allow it - use **THE ARENA Pro**
+based on it), the Community license does not allow it, use **THE ARENA Pro**
 or contact us for a commercial agreement.
 
 ## Features
 
-- **Play (public)** - real-time score graph, current battle info (status,
+- **Play (public)** : real-time score graph, current battle info (status,
   countdown, King), scoreboard, and flag submission.
-- **Battles** - lifecycle `UPCOMING -> ONGOING -> PAUSED -> END` (automatic
+- **Battles** : lifecycle `UPCOMING -> ONGOING -> PAUSED -> END` (automatic
   transitions based on start time and duration), one **King per battle**,
   configurable timezone.
-- **Submission** - a flag must belong to the current battle; the input is only
+- **Submission** : a flag must belong to the current battle; the input is only
   visible to a player assigned to the battle while it is running.
-- **Scoring** - score is derived from submissions (never editable), with a
+- **Scoring** : score is derived from submissions (never editable), with a
   **first blood** bonus for the first player to solve a flag in the battle.
-- **Admin** - CRUD for Flags / Users / Battles, settings (event name, timezone),
+- **Admin** : CRUD for Flags / Users / Battles, settings (event name, timezone),
   anti-cheat signals (shared IP, shared account, device fingerprint).
-- **Security** - hashed passwords, CSRF on every form, rate limiting + attempt
+- **Security** : hashed passwords, CSRF on every form, rate limiting + attempt
   log, `HttpOnly`/`SameSite` cookies, expiring sessions.
 
 ## Requirements
@@ -77,7 +77,7 @@ The default **admin/admin** account is created on first start (change its
 password). Two options - **both are production servers** (waitress WSGI, never
 the Flask dev server).
 
-### Option A - Directly with Python
+### Option A : Directly with Python
 
 ```bash
 pip install -r requirements.txt
@@ -89,7 +89,7 @@ python app.py             # production on 0.0.0.0:80 (waitress)
 - SQLite by default. For MySQL/MariaDB:
   `DATABASE_URL=mysql+pymysql://user:pass@host/db`.
 
-### Option B - Docker Compose (app + MariaDB)
+### Option B : Docker Compose (app + MariaDB)
 
 ```bash
 docker compose up -d --build
