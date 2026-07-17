@@ -50,8 +50,16 @@ class Config:
     # Durcissement du cookie de session.
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    # Passe à True automatiquement en prod HTTPS (voir create_app).
+    # À activer (=1) dès que l'app est servie derrière HTTPS : le cookie de
+    # session n'est alors JAMAIS émis en clair.
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "") == "1"
+
+    # Nombre de reverse-proxies DE CONFIANCE placés devant l'app (ex : 1 si un
+    # nginx/traefik termine TLS). À 0 (défaut), l'en-tête X-Forwarded-For n'est
+    # jamais interprété et l'IP cliente = pair TCP direct : cela empêche
+    # l'usurpation d'IP (contournement du rate-limiting). Ne mettre > 0 que si
+    # l'app est RÉELLEMENT derrière ce nombre de proxies maîtrisés.
+    TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT", "0"))
 
     # Nom du flag historiquement utilisé comme "King" (sert au backfill de la
     # migration vers la colonne is_king ; la logique n'en dépend plus).
