@@ -1,11 +1,36 @@
 import os
+import secrets
+import sys
 from datetime import timedelta
+
+# Valeur placeholder historique : ne DOIT jamais servir de clé réelle (elle est
+# publique via le dépôt et permettrait de forger des cookies de session admin).
+_INSECURE_SECRET = "change-me-in-production"
+
+
+def _resolve_secret_key():
+    """Clé de signature des sessions. Refuse toute clé absente ou égale au
+    placeholder public : dans ce cas on génère une clé aléatoire éphémère afin
+    que l'app ne tourne JAMAIS avec un secret connu. Une clé éphémère invalide
+    les sessions à chaque redémarrage et ne peut pas être partagée entre
+    plusieurs processus : définir SECRET_KEY en production."""
+    key = os.environ.get("SECRET_KEY")
+    if not key or key == _INSECURE_SECRET:
+        print(
+            "WARNING: SECRET_KEY is not set (or uses the insecure default). "
+            "Generating a random ephemeral key. Sessions will reset on restart "
+            "and cannot span multiple processes. Set SECRET_KEY in the "
+            "environment for a stable production deployment.",
+            file=sys.stderr,
+        )
+        return secrets.token_urlsafe(48)
+    return key
 
 
 class Config:
     """Configuration de l'application, surchargeable par variables d'environnement."""
 
-    SECRET_KEY = os.environ.get("SECRET_KEY", "change-me-in-production")
+    SECRET_KEY = _resolve_secret_key()
 
     # Durée de vie de la session (au-delà, reconnexion requise).
     PERMANENT_SESSION_LIFETIME = timedelta(
