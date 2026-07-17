@@ -2,6 +2,7 @@ import hmac
 import ipaddress
 import json
 import secrets
+import threading
 import urllib.request
 import uuid
 from collections import defaultdict
@@ -12,6 +13,7 @@ from zoneinfo import ZoneInfo, available_timezones
 from flask import (
     Flask,
     abort,
+    current_app,
     flash,
     g,
     jsonify,
@@ -93,6 +95,21 @@ def register_security(app):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
+        # CSP : ressources limitées à l'origine, pas de framing, pas d'objets.
+        # 'unsafe-inline' reste nécessaire tant que les <script>/handlers inline
+        # (ex. onsubmit="confirm(...)") ne sont pas externalisés + nonce.
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "img-src 'self' data:; "
+            "style-src 'self' 'unsafe-inline'; "
+            "script-src 'self' 'unsafe-inline'; "
+            "font-src 'self'; "
+            "connect-src 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'none'",
+        )
         # HSTS uniquement quand la connexion est (ou passe par) HTTPS, pour ne
         # pas verrouiller un déploiement HTTP local.
         if app.config.get("SESSION_COOKIE_SECURE") or request.is_secure:
@@ -484,6 +501,28 @@ def lookup_ip_geo(ip):
         return None, None
 
 
+def _geolocate_user_ip(app, user_ip_id, ip):
+    """Résout la géoloc d'une IP puis met à jour la ligne UserIP. Exécuté dans
+    un thread d'arrière-plan : l'appel réseau (jusqu'à 3 s) ne bloque plus le
+    thread WSGI qui traite le login."""
+    country, city = lookup_ip_geo(ip)
+    if country is None and city is None:
+        return
+    with app.app_context():
+        row = db.session.get(UserIP, user_ip_id)
+        if row and row.country is None:
+            row.country, row.city = country, city
+            db.session.commit()
+
+
+def schedule_geo_update(user_ip_id, ip):
+    """Planifie la géoloc hors du chemin de requête (thread démon best-effort)."""
+    app = current_app._get_current_object()
+    threading.Thread(
+        target=_geolocate_user_ip, args=(app, user_ip_id, ip), daemon=True
+    ).start()
+
+
 def battle_remaining_seconds(battle):
     """Secondes restantes du battle (None si pas de durée définie)."""
     if not (battle and battle.duration):
@@ -713,19 +752,19 @@ def register_routes(app):
             )
             if ok:
                 user.last_login = utcnow()
+                ip_row = None
+                need_geo = False
                 if ip:
-                    known = UserIP.query.filter_by(user_id=user.id, ip=ip).first()
-                    if known:
-                        known.last_seen = utcnow()
-                        if known.country is None:
-                            known.country, known.city = lookup_ip_geo(ip)
+                    ip_row = UserIP.query.filter_by(
+                        user_id=user.id, ip=ip
+                    ).first()
+                    if ip_row:
+                        ip_row.last_seen = utcnow()
+                        need_geo = ip_row.country is None
                     else:
-                        country, city = lookup_ip_geo(ip)
-                        db.session.add(
-                            UserIP(
-                                user_id=user.id, ip=ip, country=country, city=city
-                            )
-                        )
+                        ip_row = UserIP(user_id=user.id, ip=ip)
+                        db.session.add(ip_row)
+                        need_geo = True
                 # Trace de l'appareil (jeton cookie + user-agent).
                 device_id = getattr(g, "device_id", None)
                 if device_id:
@@ -743,6 +782,11 @@ def register_routes(app):
                             )
                         )
                 db.session.commit()
+
+                # Géoloc best-effort APRÈS commit (ip_row.id disponible), hors
+                # du chemin de requête pour ne pas bloquer la réponse au login.
+                if need_geo and ip_row is not None:
+                    schedule_geo_update(ip_row.id, ip)
 
                 session.clear()
                 session["user_id"] = user.id
@@ -1173,7 +1217,7 @@ def register_routes(app):
         password = request.form.get("password", "")
         is_admin = request.form.get("is_admin") == "on"
         battle_id = None if is_admin else _int_or_none(request.form.get("battle_id"))
-        country = request.form.get("country", "").strip() or None
+        country = _valid_country(request.form.get("country"))
 
         if not username or not password:
             flash("Username and password are required.", "error")
@@ -1204,7 +1248,7 @@ def register_routes(app):
         user.battle_id = (
             None if user.is_admin else _int_or_none(request.form.get("battle_id"))
         )
-        user.country = request.form.get("country", "").strip() or None
+        user.country = _valid_country(request.form.get("country"))
 
         new_password = request.form.get("password", "")
         if new_password:
@@ -1241,6 +1285,14 @@ DIFF = ("easy", "medium", "hard", "insane")
 def _int_or_none(value):
     value = (value or "").strip()
     return int(value) if value.isdigit() else None
+
+
+def _valid_country(value):
+    """Normalise un code pays et le rejette s'il n'est pas dans la liste ISO
+    connue. Empêche le stockage d'une valeur arbitraire (défense anti-XSS,
+    le drapeau étant réinjecté côté client)."""
+    code = (value or "").strip().upper()
+    return code if code in COUNTRY_NAMES else None
 
 
 def _sync_battle_player(user):

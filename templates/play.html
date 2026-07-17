@@ -175,11 +175,13 @@ function renderScoreboard(rows) {
     body.innerHTML = "";
     rows.forEach(function (row, i) {
         var tr = document.createElement("tr");
-        var flag = row.country
-            ? ' <img class="flag" src="/static/flags/' + row.country + '.png" alt="' + row.country + '">'
+        /* country limité à un code ISO alpha-2 : neutralise toute injection */
+        var code = /^[a-z]{2}$/.test(String(row.country || "")) ? row.country : "";
+        var flag = code
+            ? ' <img class="flag" src="/static/flags/' + code + '.png" alt="' + code + '">'
             : "";
         tr.innerHTML = "<td>" + (i + 1) + "</td><td>" + escapeHtml(row.username) + flag +
-            "</td><td>" + row.flags + "</td><td>" + row.points + "</td>";
+            "</td><td>" + escapeHtml(row.flags) + "</td><td>" + escapeHtml(row.points) + "</td>";
         body.appendChild(tr);
     });
 }
