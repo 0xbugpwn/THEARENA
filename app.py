@@ -47,6 +47,8 @@ def create_app(config_object=Config):
     app = Flask(__name__)
     app.config.from_object(config_object)
 
+    _configure_proxy(app)
+
     db.init_app(app)
 
     with app.app_context():
@@ -58,10 +60,48 @@ def create_app(config_object=Config):
     return app
 
 
+def _configure_proxy(app):
+    """Ne fait confiance à X-Forwarded-For / -Proto que si des reverse-proxies
+    maîtrisés sont déclarés (TRUSTED_PROXY_COUNT). Sinon, aucun en-tête client
+    n'est interprété : remote_addr reste le pair TCP direct."""
+    hops = app.config.get("TRUSTED_PROXY_COUNT", 0) or 0
+    if hops > 0:
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(
+            app.wsgi_app, x_for=hops, x_proto=hops, x_host=hops
+        )
+
+
 # ---------------------------------------------------------------------------
 # Sécurité transversale : CSRF + expiration de session
 # ---------------------------------------------------------------------------
 def register_security(app):
+    if not app.config.get("SESSION_COOKIE_SECURE"):
+        import sys
+
+        print(
+            "WARNING: SESSION_COOKIE_SECURE is disabled. The session cookie and "
+            "credentials may travel in clear text. Serve the app behind HTTPS "
+            "and set SESSION_COOKIE_SECURE=1 in production.",
+            file=sys.stderr,
+        )
+
+    @app.after_request
+    def _security_headers(response):
+        # Durcissement transport / navigateur (défense en profondeur).
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        # HSTS uniquement quand la connexion est (ou passe par) HTTPS, pour ne
+        # pas verrouiller un déploiement HTTP local.
+        if app.config.get("SESSION_COOKIE_SECURE") or request.is_secure:
+            response.headers.setdefault(
+                "Strict-Transport-Security",
+                "max-age=31536000; includeSubDomains",
+            )
+        return response
+
     @app.before_request
     def _ensure_device_id():
         # Jeton d'appareil persistant (cookie) : identifie « logiciellement »
@@ -376,9 +416,12 @@ def king_of(battle):
 
 
 def client_ip():
-    return (
-        request.headers.get("X-Forwarded-For", request.remote_addr) or ""
-    ).split(",")[0].strip()
+    """IP du client. Derrière des reverse-proxies de confiance, ProxyFix a déjà
+    résolu remote_addr depuis X-Forwarded-For (voir TRUSTED_PROXY_COUNT). Sans
+    proxy de confiance, remote_addr = pair TCP direct. On ne lit JAMAIS
+    X-Forwarded-For ici : sinon un client falsifierait son IP et contournerait
+    le rate-limiting (clé = IP)."""
+    return request.remote_addr or ""
 
 
 def log_attempt(kind, ip, success, user_id=None, username=None, detail=None):
