@@ -9,8 +9,11 @@ services:
       - MYSQL_USER=${MYSQL_USER:?set MYSQL_USER in .env}
       - MYSQL_PASSWORD=${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
     hostname: mysql
-    ports:
-      - "3306:3306"
+    # La base n'est PAS publiée sur l'hôte : le service web l'atteint via le
+    # réseau interne Docker (hostname "mysql"). Pour un accès admin local,
+    # décommenter en bindant sur la loopback uniquement :
+    #   ports:
+    #     - "127.0.0.1:3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
